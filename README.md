@@ -84,7 +84,8 @@ Avant de lancer le projet, installer :
 
 Étape 1 : Cloner le dépôt
 
-git clone https://github.com/TON-USERNAME/boutique-microservices.git
+git clone https://github.com/nesrinecherif01-rgb
+/boutique-microservices.git
 
 cd boutique-microservices
 
