@@ -25,13 +25,14 @@ Fonctionnalités principales
 
 L'application repose sur une architecture composée de six services principaux :
 
-Service| Port| Responsabilité
-Eureka Service| 8761| Découverte et enregistrement des services
-Gateway Service| 8888| Point d'entrée unique et routage des requêtes
-Customer Service| 8787| Gestion des clients
-Product Service| 8686| Gestion des produits et des stocks
-Order Service| 8585| Traitement et gestion des commandes
-Dashboard Service| 8484| Agrégation et affichage des statistiques
+|Service| Port| Responsabilité |
+|---|---|---|
+|Eureka Service| 8761| Découverte et enregistrement des services|
+|Gateway Service| 8888| Point d'entrée unique et routage des requêtes|
+|Customer Service| 8787| Gestion des clients|
+|Product Service| 8686| Gestion des produits et des stocks|
+|Order Service| 8585| Traitement et gestion des commandes|
+|Dashboard Service| 8484| Agrégation et affichage des statistiques|
 
 Le service "product-service" peut être lancé sur plusieurs ports, notamment 8686 et 8687, afin de tester la répartition de charge.
 
