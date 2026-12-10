@@ -1,8 +1,8 @@
-Boutique en ligne – Architecture Microservices
+**Boutique en ligne – Architecture Microservices**
 
 Application de gestion d'une boutique en ligne développée avec Java, Spring Boot et Spring Cloud, selon une architecture microservices. Le projet permet de gérer les clients, les produits, les stocks, les commandes et les statistiques commerciales à travers plusieurs services indépendants communiquant via des API REST.
 
- 1. Présentation du projet
+ **1. Présentation du projet**
 
 Ce projet a pour objectif de mettre en pratique les concepts fondamentaux de l'architecture microservices, notamment la communication interservices, la découverte dynamique des services, le routage centralisé et la répartition de charge.
 
@@ -21,7 +21,7 @@ Fonctionnalités principales
 - Routage centralisé avec Spring Cloud Gateway.
 - Répartition des requêtes entre plusieurs instances avec Spring Cloud LoadBalancer.
 
-2. Architecture du projet
+**2. Architecture du projet**
 
 L'application repose sur une architecture composée de six services principaux :
 
@@ -44,7 +44,7 @@ Communication entre les services
 - "dashboard-service" récupère les données nécessaires auprès des autres services via des requêtes HTTP GET.
 - Eureka assure l'enregistrement et la découverte dynamique des services.
 
- 3. Technologies utilisées
+ **3. Technologies utilisées**
 
 |Technologie| Version / Utilisation|
 |---|---|
@@ -62,7 +62,7 @@ Communication entre les services
 |ARC| Tests des API REST|
 |IntelliJ IDEA| Environnement de développement|
 
-4. Organisation des bases de données
+**4. Organisation des bases de données**
 
 Chaque microservice métier possède sa propre base de données MySQL :
 
@@ -74,7 +74,7 @@ Chaque microservice métier possède sa propre base de données MySQL :
 
 Les bases de données sont indépendantes. Le service des commandes conserve les identifiants des clients et des produits et récupère leurs informations à travers les API des services concernés.
 
- 5. Installation et configuration
+ **5. Installation et configuration**
 
 Prérequis
 
@@ -85,7 +85,7 @@ Avant de lancer le projet, installer :
 - Maven.
 - IntelliJ IDEA ou un autre IDE compatible avec Java.
 
-Étape 1 : Cloner le dépôt
+**Étape 1 :** Cloner le dépôt
 
 git clone https://github.com/nesrinecherif01-rgb
 /boutique-microservices.git
@@ -94,7 +94,7 @@ cd boutique-microservices
 
 Remplacer "TON-USERNAME" par le nom du compte GitHub propriétaire du dépôt.
 
-Étape 2 : Configurer MySQL
+**Étape 2 :** Configurer MySQL
 
 Vérifier les paramètres de connexion à MySQL dans les fichiers "application.properties" de chaque service.
 
@@ -114,7 +114,7 @@ spring.datasource.password=VOTRE_MOT_DE_PASSE
 
 Chaque service doit utiliser sa propre base et ses paramètres de connexion correspondants.
 
-Étape 3 : Lancer les microservices
+**Étape 3 :** Lancer les microservices
 
 Les services doivent être démarrés dans l'ordre suivant :
 
@@ -131,7 +131,7 @@ http://localhost:8761
 
 Vérifier que les services apparaissent dans la liste des instances enregistrées.
 
- 6. Traitement d'une commande
+ **6. Traitement d'une commande**
 
 Le traitement d'une commande est orchestré par "order-service".
 
@@ -152,7 +152,7 @@ En cas d'échec lors de la diminution des stocks, le service restaure les quanti
 Ce mécanisme s'inspire du modèle Saga avec compensation, afin de gérer les échecs entre plusieurs services indépendants.
 
 
- 7. Sécurité du Dashboard
+**7. Sécurité du Dashboard**
 
 L'accès à l'endpoint du tableau de bord est protégé par une clé d'administration transmise dans l'en-tête HTTP :
 
@@ -169,7 +169,7 @@ Comportement attendu :
 
 Remarque : la clé présentée ici est une valeur de démonstration. Elle doit être remplacée et externalisée dans un environnement réel.
 
-8. Tests de l'application
+**8. Tests de l'application**
 
 Les API REST peuvent être testées avec ARC.
 
@@ -196,7 +196,7 @@ Exemples d'endpoints :
 
 Les tests permettent également de vérifier la compensation des stocks, l'authentification du dashboard et la répartition de charge entre plusieurs instances de "product-service".
 
-9. Structure du dépôt
+**9. Structure du dépôt**
 
 boutique-microservices/
 customer-service/
@@ -213,7 +213,7 @@ README.md
 
 Chaque dossier de service contient son propre projet Maven, ses dépendances, son code source et son fichier de configuration.
 
-10. Perspectives d'amélioration
+**10. Perspectives d'amélioration**
 
 Plusieurs évolutions peuvent être envisagées :
 
