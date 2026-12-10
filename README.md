@@ -46,29 +46,31 @@ Communication entre les services
 
  3. Technologies utilisées
 
-Technologie| Version / Utilisation
-Java| JDK 21
-Spring Boot| 4.0.8
-Spring Cloud| 2025.1.3
-Spring Data JPA| Persistance des données
-Hibernate| 7.2.24
-MySQL| 8.0.46
-Maven| Gestion des dépendances
-Spring Cloud Gateway| Routage des requêtes
-Netflix Eureka| Service Discovery
-OpenFeign| Communication interservices
-Spring Cloud LoadBalancer| Répartition de charge
-ARC| Tests des API REST
-IntelliJ IDEA| Environnement de développement
+|Technologie| Version / Utilisation|
+|---|---|---|
+|Java| JDK 21|
+|Spring Boot| 4.0.8|
+|Spring Cloud| 2025.1.3|
+|Spring Data JPA| Persistance des données|
+|Hibernate| 7.2.24|
+|MySQL| 8.0.46|
+|Maven| Gestion des dépendances|
+|Spring Cloud Gateway| Routage des requêtes|
+|Netflix Eureka| Service Discovery|
+|OpenFeign| Communication interservices|
+|Spring Cloud LoadBalancer| Répartition de charge|
+|ARC| Tests des API REST|
+|IntelliJ IDEA| Environnement de développement|
 
 4. Organisation des bases de données
 
 Chaque microservice métier possède sa propre base de données MySQL :
 
-Base de données| Contenu
-"customer_db"| Informations des clients
-"product_db"| Produits, prix et stocks
-"order_db"| Commandes et lignes de commande
+|Base de données| Contenu|
+|---|---|---|
+|"customer_db"| Informations des clients|
+|"product_db"| Produits, prix et stocks|
+|"order_db"| Commandes et lignes de commande|
 
 Les bases de données sont indépendantes. Le service des commandes conserve les identifiants des clients et des produits et récupère leurs informations à travers les API des services concernés.
 
@@ -177,19 +179,20 @@ http://localhost:8888
 
 Exemples d'endpoints :
 
-Méthode| Endpoint| Description
-GET| "/customers"| Liste des clients
-GET| "/customers/1"| Détail d'un client
-POST| "/customers"| Création d'un client
-GET| "/products"| Liste des produits
-GET| "/products/1"| Détail d'un produit
-POST| "/products"| Création d'un produit
-PUT| "/products/1"| Modification d'un produit
-DELETE| "/products/1"| Suppression d'un produit
-POST| "/orders"| Création d'une commande
-GET| "/orders"| Liste des commandes
-GET| "/orders/1"| Détail d'une commande
-GET| "/dashboard/stats"| Statistiques commerciales
+|Méthode| Endpoint| Description|
+|---|---|---|
+|GET| "/customers"| Liste des clients|
+|GET| "/customers/1"| Détail d'un client|
+|POST| "/customers"| Création d'un client|
+|GET| "/products"| Liste des produits|
+|GET| "/products/1"| Détail d'un produit|
+|POST| "/products"| Création d'un produit|
+|PUT| "/products/1"| Modification d'un produit|
+|DELETE| "/products/1"| Suppression d'un produit|
+|POST| "/orders"| Création d'une commande|
+|GET| "/orders"| Liste des commandes|
+|GET| "/orders/1"| Détail d'une commande|
+|GET| "/dashboard/stats"| Statistiques commerciales|
 
 Les tests permettent également de vérifier la compensation des stocks, l'authentification du dashboard et la répartition de charge entre plusieurs instances de "product-service".
 
