@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord - Boutique en ligne</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1d2433; --muted:#6b7385; --line:#e3e6ec; --accent:#2f6fed; --good:#1f9d55; --warn:#d98b00; --bad:#d64545; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --card:#1b2029; --ink:#e8ebf2; --muted:#98a1b5; --line:#2b3240; --accent:#6d9bff; --good:#3ecf7e; --warn:#f0b13a; --bad:#ff7a7a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:16px 24px; background:var(--card); border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:20px; }
+  h2 { margin:0 0 12px; font-size:15px; }
+  main { max-width:1100px; margin:0 auto; padding:24px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; color:var(--muted); font-size:13px; }
+  button { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  input[type=password] { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
+  .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+  .ok { color:var(--good); border-color:var(--good); } .ko { color:var(--bad); border-color:var(--bad); } .wr { color:var(--warn); border-color:var(--warn); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; margin-bottom:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .kpi .label { color:var(--muted); font-size:13px; }
+  .kpi .value { font-size:26px; font-weight:650; margin-top:4px; }
+  .kpi .hint { color:var(--muted); font-size:12px; margin-top:2px; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px; margin-bottom:18px; }
+  .row { display:grid; grid-template-columns:130px 1fr 90px; gap:10px; align-items:center; margin:8px 0; font-size:14px; }
+  .row .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .track { height:10px; background:var(--line); border-radius:6px; overflow:hidden; }
+  .fill { height:100%; background:var(--accent); border-radius:6px; }
+  .val { text-align:right; color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:13px; }
+  .empty { color:var(--muted); font-size:14px; }
+  #login { max-width:420px; margin:80px auto; }
+  #login p { color:var(--muted); }
+  #loginMsg { color:var(--bad); min-height:1.4em; }
+  svg text { fill:var(--muted); font-size:11px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tableau de bord de la boutique</h1>
+  <div class="toolbar" id="toolbar" hidden>
+    <span id="sources"></span>
+    <span id="updated"></span>
+    <label><input type="checkbox" id="auto" checked> actualisation toutes les 10 s</label>
+    <button id="refresh">Actualiser</button>
+    <button id="logout">Changer de clé</button>
+  </div>
+</header>
+
+<section id="login" class="card" hidden>
+  <h2>Accès administrateur</h2>
+  <p>Saisissez la clé administrateur pour afficher les performances de la boutique.</p>
+  <p><input type="password" id="keyInput" placeholder="Clé administrateur" autocomplete="off"> <button class="primary" id="loginBtn">Entrer</button></p>
+  <div id="loginMsg"></div>
+</section>
+
+<main id="content" hidden>
+  <div id="status" class="empty"></div>
+  <section class="grid" id="kpis"></section>
+
+  <section class="card" style="margin-bottom:18px">
+    <h2>Chiffre d’affaires par jour (commandes confirmées)</h2>
+    <div id="dayChart"></div>
+  </section>
+
+  <section class="cols">
+    <div class="card"><h2>Produits les plus vendus</h2><div id="topProducts"></div></div>
+    <div class="card"><h2>Meilleurs clients</h2><div id="topCustomers"></div></div>
+  </section>
+
+  <section class="cols">
+    <div class="card"><h2>Alertes de stock</h2><div id="stock"></div></div>
+    <div class="card"><h2>Dernières commandes</h2><div id="recent"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Motifs d’annulation</h2>
+    <div id="reasons"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var KEY = 'dashAdminKey';
+  var timer = null;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n) { return Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' DA'; }
+  function num(n) { return Number(n || 0).toLocaleString('fr-FR'); }
+
+  function showLogin(msg) {
+    $('login').hidden = false; $('content').hidden = true; $('toolbar').hidden = true;
+    $('loginMsg').textContent = msg || '';
+    $('keyInput').focus();
+  }
+
+  function load() {
+    var key = sessionStorage.getItem(KEY);
+    if (!key) { showLogin(''); return; }
+    fetch('/dashboard/stats', { headers: { 'X-Admin-Key': key } })
+      .then(function (r) {
+        if (r.status === 401) { sessionStorage.removeItem(KEY); showLogin('Clé administrateur invalide.'); return null; }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (d) { if (d) render(d); })
+      .catch(function (e) { $('status').textContent = 'Erreur de chargement : ' + e.message; });
+  }
+
+  function kpi(label, value, hint) {
+    return '<div class="card kpi"><div class="label">' + esc(label) + '</div><div class="value">' + value +
+           '</div><div class="hint">' + esc(hint || '') + '</div></div>';
+  }
+
+  function bars(el, rows, fmt, sub) {
+    if (!rows.length) { el.innerHTML = '<div class="empty">Aucune donnée pour le moment.</div>'; return; }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.revenue; })) || 1;
+    el.innerHTML = rows.map(function (r) {
+      return '<div class="row"><span class="name" title="' + esc(r.label) + '">' + esc(r.label) + '</span>' +
+        '<div class="track"><div class="fill" style="width:' + Math.max(3, r.revenue / max * 100) + '%"></div></div>' +
+        '<span class="val">' + fmt(r.revenue) + '<br>' + esc(sub(r)) + '</span></div>';
+    }).join('');
+  }
+
+  function dayChart(points) {
+    var el = $('dayChart');
+    if (!points.length) { el.innerHTML = '<div class="empty">Aucune commande confirmée pour le moment.</div>'; return; }
+    var W = 640, H = 200, left = 30, plot = 150, n = points.length;
+    var step = (W - left - 10) / n, bw = Math.min(56, step - 10);
+    var max = Math.max.apply(null, points.map(function (p) { return p.revenue; })) || 1;
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Chiffre d’affaires par jour">';
+    points.forEach(function (p, i) {
+      var h = Math.max(2, p.revenue / max * plot);
+      var x = left + i * step + (step - bw) / 2, y = 20 + plot - h;
+      out += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="4" fill="var(--accent)"></rect>';
+      if (n <= 12) out += '<text x="' + (x + bw / 2) + '" y="' + (y - 5) + '" text-anchor="middle">' + esc(num(p.revenue)) + '</text>';
+      out += '<text x="' + (x + bw / 2) + '" y="' + (20 + plot + 16) + '" text-anchor="middle">' + esc(String(p.date).slice(5)) + '</text>';
+    });
+    out += '<line x1="' + left + '" x2="' + (W - 10) + '" y1="' + (20 + plot) + '" y2="' + (20 + plot) + '" stroke="var(--line)"></line></svg>';
+    el.innerHTML = out;
+  }
+
+  function statusBadge(s) {
+    var cls = s === 'CONFIRMED' ? 'ok' : (s === 'CANCELLED' ? 'ko' : 'wr');
+    return '<span class="badge ' + cls + '">' + esc(s) + '</span>';
+  }
+
+  function render(d) {
+    $('login').hidden = true; $('content').hidden = false; $('toolbar').hidden = false; $('status').textContent = '';
+    var s = d.sources, k = d.kpis;
+    function src(name, up) { return '<span class="badge ' + (up ? 'ok' : 'ko') + '">' + name + (up ? ' : actif' : ' : indisponible') + '</span> '; }
+    $('sources').innerHTML = src('commandes', s.orders) + src('clients', s.customers) + src('produits', s.products);
+    $('updated').textContent = 'Mis à jour : ' + String(d.generatedAt).replace('T', ' ').slice(0, 19);
+
+    $('kpis').innerHTML =
+      kpi('Chiffre d’affaires', money(k.revenue), 'commandes confirmées') +
+      kpi('Commandes', num(k.orders), num(k.confirmed) + ' confirmées, ' + num(k.cancelled) + ' annulées, ' + num(k.pending) + ' en attente') +
+      kpi('Taux de confirmation', num(k.confirmationRate) + ' %', 'confirmées sur le total') +
+      kpi('Panier moyen', money(k.averageBasket), 'par commande confirmée') +
+      kpi('Unités vendues', num(k.unitsSold), 'commandes confirmées') +
+      kpi('Clients', num(k.customers), 'enregistrés') +
+      kpi('Produits', num(k.products), 'au catalogue') +
+      kpi('Stock', num(k.outOfStock) + ' en rupture', num(k.lowStock) + ' produit(s) à stock faible');
+
+    dayChart(d.revenueByDay);
+    bars($('topProducts'), d.topProducts, money, function (r) { return num(r.count) + ' unité(s)'; });
+    bars($('topCustomers'), d.topCustomers, money, function (r) { return num(r.count) + ' commande(s)'; });
+
+    $('stock').innerHTML = d.stockAlerts.length
+      ? '<table><tr><th>Produit</th><th>Stock</th></tr>' + d.stockAlerts.map(function (a) {
+          return '<tr><td>' + esc(a.name) + '</td><td><span class="badge ' + (a.stock <= 0 ? 'ko' : 'wr') + '">' +
+                 (a.stock <= 0 ? 'rupture' : num(a.stock)) + '</span></td></tr>';
+        }).join('') + '</table>'
+      : '<div class="empty">Aucun produit en alerte.</div>';
+
+    $('recent').innerHTML = d.recentOrders.length
+      ? '<table><tr><th>N°</th><th>Client</th><th>Total</th><th>Statut</th></tr>' + d.recentOrders.map(function (o) {
+          return '<tr><td>' + esc(o.id) + '</td><td>' + esc(o.customer) + '</td><td>' + money(o.total) + '</td><td>' + statusBadge(o.status) + '</td></tr>';
+        }).join('') + '</table>'
+      : '<div class="empty">Aucune commande pour le moment.</div>';
+
+    $('reasons').innerHTML = d.failureReasons.length
+      ? '<table><tr><th>Raison</th><th>Nombre</th></tr>' + d.failureReasons.map(function (r) {
+          return '<tr><td>' + esc(r.reason) + '</td><td>' + num(r.count) + '</td></tr>';
+        }).join('') + '</table>'
+      : '<div class="empty">Aucune commande annulée.</div>';
+  }
+
+  function schedule() {
+    if (timer) clearInterval(timer);
+    if ($('auto').checked) timer = setInterval(load, 10000);
+  }
+
+  $('loginBtn').addEventListener('click', function () {
+    var v = $('keyInput').value.trim();
+    if (!v) { $('loginMsg').textContent = 'Saisissez la clé.'; return; }
+    sessionStorage.setItem(KEY, v); $('keyInput').value = ''; load();
+  });
+  $('keyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('refresh').addEventListener('click', load);
+  $('logout').addEventListener('click', function () { sessionStorage.removeItem(KEY); showLogin(''); });
+  $('auto').addEventListener('change', schedule);
+
+  load(); schedule();
+})();
+</script>
+</body>
+</html>
