@@ -47,7 +47,7 @@ Communication entre les services
  3. Technologies utilisées
 
 |Technologie| Version / Utilisation|
-|---|---|---|
+|---|---|
 |Java| JDK 21|
 |Spring Boot| 4.0.8|
 |Spring Cloud| 2025.1.3|
@@ -67,7 +67,7 @@ Communication entre les services
 Chaque microservice métier possède sa propre base de données MySQL :
 
 |Base de données| Contenu|
-|---|---|---|
+|---|---|
 |"customer_db"| Informations des clients|
 |"product_db"| Produits, prix et stocks|
 |"order_db"| Commandes et lignes de commande|
