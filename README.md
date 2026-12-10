@@ -199,19 +199,17 @@ Les tests permettent également de vérifier la compensation des stocks, l'authe
 9. Structure du dépôt
 
 boutique-microservices/
-│
-|-- customer-service/
-|-- product-service/
-|-- order-service/
-|-- dashboard-service/
-|-- gateway-service/
-|-- eureka-service/
-|
-|-- database/
-│   -- init.sql
-│
-|--.gitignore
-└-- README.md
+customer-service/
+product-service/
+order-service/
+dashboard-service/
+gateway-service/
+eureka-service/
+database/
+ init.sql
+
+.gitignore
+README.md
 
 Chaque dossier de service contient son propre projet Maven, ses dépendances, son code source et son fichier de configuration.
 
